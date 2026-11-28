@@ -1,69 +1,97 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import Navbar from "../components/Navbar";
+import Hero from "../components/Hero";
+import BentoGrid from "../components/BentoGrid";
+import Projects from "../components/Projects";
+import Contact from "../components/Contact";
+import Footer from "../components/Footer";
+import { THEME_CSS, type Theme } from "../lib/styles";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const head = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  variable: "--font-head",
+});
+const body = Inter({ subsets: ["latin"], variable: "--font-body" });
+
+export default function Page() {
+  const [theme, setTheme] = useState<Theme>("light");
+
+  // Tema: pakai pilihan tersimpan, jika tidak ada ikuti sistem
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") return setTheme(saved);
+    } catch {}
+    if (window.matchMedia("(prefers-color-scheme: dark)").matches)
+      setTheme("dark");
+  }, []);
+
+  // Lenis smooth scroll yang disinkronkan dengan GSAP ScrollTrigger
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const lenis = new Lenis({ lerp: 0.1 });
+
+    // Navigasi menu: scroll ke bagian tujuan dengan offset yang konsisten.
+    // Bagian sudah punya padding atas (py-24) sehingga judul tepat di bawah navbar.
+    const onAnchorClick = (e: MouseEvent) => {
+      const link = (e.target as HTMLElement).closest<HTMLAnchorElement>(
+        'a[href^="#"]',
+      );
+      if (!link) return;
+      const hash = link.getAttribute("href") || "#";
+      const target =
+        hash === "#" ? null : document.querySelector<HTMLElement>(hash);
+      if (hash !== "#" && !target) return;
+      e.preventDefault();
+      if (target)
+        lenis.scrollTo(target, {
+          offset: Number(target.dataset.anchorOffset ?? 0),
+        });
+      else lenis.scrollTo(0);
+      history.replaceState(null, "", hash === "#" ? location.pathname : hash);
+    };
+    document.addEventListener("click", onAnchorClick);
+
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (t: number) => lenis.raf(t * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      document.removeEventListener("click", onAnchorClick);
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
+  }, []);
+
+  const toggle = () => {
+    const next: Theme = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    try {
+      localStorage.setItem("theme", next);
+    } catch {}
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main
+      className={`theme-${theme} ${head.variable} ${body.variable} min-h-screen bg-[color:var(--bg)] text-[color:var(--ink)] antialiased transition-colors duration-300`}
+      style={{ fontFamily: "var(--font-body), system-ui, sans-serif" }}
+    >
+      <style>{THEME_CSS}</style>
+      <Navbar theme={theme} onToggle={toggle} />
+      <Hero />
+      <BentoGrid />
+      <Projects />
+      <Contact />
+      <Footer />
+    </main>
   );
 }
