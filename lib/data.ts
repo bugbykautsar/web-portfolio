@@ -17,11 +17,13 @@ export const EMAIL = "muhammadkautsar246@gmail.com";
 export const WHATSAPP = "6281558991038";
 export const SOCIAL = {
   github: "https://github.com/bugbykautsar",
-  linkedin: "https://linkedin.com/in/kautsar",
-  twitter: "https://x.com/kautsar",
+  linkedin: "https://linkedin.com/in/namakamu",
+  twitter: "https://x.com/namakamu",
 };
 
 export const LOGO = { src: "/pfp.jpg", size: 32 };
+
+export const LANYARD = { photo: "/lanyard-card.jpg", card: "" };
 
 export const NAV = [
   { label: "Tentang", href: "#tentang", icon: User },

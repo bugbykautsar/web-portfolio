@@ -36,15 +36,23 @@ export default function BentoGrid() {
             <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
           </div>
           <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-7 text-[#D9E2EC]">
-            {`$ status> `}
-            <span className="text-emerald-400">open to work</span>
-            {`
-
-$ cat principles.txt
-> ship small, ship often
-> type everything
-> measure before optimizing
-> write code for humans`}
+            <div>
+              {"$ status"}
+              <br />
+              {"> "}
+              <span className="text-emerald-400">open to work</span>
+            </div>
+            <div className="mt-4">
+              {"$ cat principles.txt"}
+              <br />
+              {"> ship small, ship often"}
+              <br />
+              {"> type everything"}
+              <br />
+              {"> measure before optimizing"}
+              <br />
+              {"> write code for humans"}
+            </div>
           </pre>
         </Card>
 
