@@ -15,6 +15,9 @@ import { THEME_CSS, type Theme } from "../lib/styles";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Lama (detik) perpindahan saat menu navbar diklik. Kecilkan untuk lebih cepat.
+const NAV_SCROLL_DURATION = 0.8;
+
 const head = Plus_Jakarta_Sans({
   subsets: ["latin"],
   weight: ["600", "700", "800"],
@@ -52,11 +55,17 @@ export default function Page() {
         hash === "#" ? null : document.querySelector<HTMLElement>(hash);
       if (hash !== "#" && !target) return;
       e.preventDefault();
+      // Durasi tetap & singkat: jarak jauh (melewati galeri Proyek yang di-pin) tidak jadi lambat
+      const jump = {
+        duration: NAV_SCROLL_DURATION,
+        easing: (t: number) => 1 - Math.pow(1 - t, 4),
+      };
       if (target)
         lenis.scrollTo(target, {
           offset: Number(target.dataset.anchorOffset ?? 0),
+          ...jump,
         });
-      else lenis.scrollTo(0);
+      else lenis.scrollTo(0, jump);
       history.replaceState(null, "", hash === "#" ? location.pathname : hash);
     };
     document.addEventListener("click", onAnchorClick);
